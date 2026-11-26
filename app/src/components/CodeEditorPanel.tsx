@@ -161,6 +161,19 @@ export function CodeEditorPanel({
           customInput: mode === 'custom' ? customInput : undefined,
         }),
       });
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
+        setRunResult({
+          status: 'error',
+          compileOutput:
+            'Java 17 local compiler endpoint (/api/run-java) is unavailable on this static deployment. Run locally via `npm run dev` with JDK 17 installed to compile and execute Java 17 code.',
+          executionTimeMs: 0,
+          results: [],
+          passedCount: 0,
+          totalCount: 0,
+        });
+        return;
+      }
       const data = (await response.json()) as RunJavaResponse;
       setRunResult(data);
     } catch (err) {
