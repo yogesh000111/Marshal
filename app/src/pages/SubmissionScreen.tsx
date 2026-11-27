@@ -1,20 +1,74 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Star, X } from 'lucide-react';
 import handImage from '../assets/hands-success.png';
 
 interface SubmissionScreenProps {
-  onClose?: () => void;
+  onClose?: () => void | Promise<void>;
 }
 
 export default function SubmissionScreen({ onClose }: SubmissionScreenProps) {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
+  const [isClosed, setIsClosed] = useState(false);
+  const closeFallbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeFallbackTimerRef.current !== null) {
+        window.clearTimeout(closeFallbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleClose = async () => {
+    if (onClose) {
+      await onClose();
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore exitFullscreen errors
+      }
+    }
+
+    // Attempt to close the tab/window directly when permitted by the browser
+    try {
+      window.open('', '_self');
+      window.close();
+    } catch {
+      // Ignore window.close errors
+    }
+
+    // Fallback when browsers block closing a tab that was not script-opened
+    if (!window.closed) {
+      closeFallbackTimerRef.current = window.setTimeout(() => {
+        if (!window.closed) {
+          setIsClosed(true);
+        }
+      }, 150);
+    }
+  };
+
+  if (isClosed) {
+    return (
+      <div className="min-h-screen bg-[#0B2B5B] flex items-center justify-center p-4 font-sans">
+        <div className="w-full max-w-[460px] bg-[#E4E8EC] rounded-sm px-8 py-10 text-center shadow-lg">
+          <h1 className="text-[#1A314A] text-[20px] font-bold mb-3">
+            Session Closed
+          </h1>
+          <p className="text-[#485B6C] text-[14.5px] leading-[1.5]">
+            Your assessment session has ended. You may now close this browser tab.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0B2B5B] flex items-center justify-center p-4 font-sans relative">
       <button
         type="button"
-        onClick={onClose}
+        onClick={handleClose}
         title="Close"
         aria-label="Close"
         className="fixed top-4 right-4 z-50 w-9 h-9 bg-[#D93025] hover:bg-[#B91C1C] text-white rounded-sm flex items-center justify-center shadow-md transition-colors cursor-pointer"

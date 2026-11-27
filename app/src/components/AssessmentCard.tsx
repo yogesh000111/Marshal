@@ -51,7 +51,6 @@ export function AssessmentCard() {
         // Ignore exitFullscreen errors
       }
     }
-    setIsSubmitted(false);
   }, []);
 
   const currentSection = sections[currentSectionIndex];
