@@ -9,6 +9,9 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import SubmissionScreen from '../pages/SubmissionScreen';
 
+const DEFAULT_SECTION_SECONDS = 15 * 60; // 15 mins
+const CODING_SECTION_SECONDS = 40 * 60; // 40 mins
+
 export function AssessmentCard() {
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -16,7 +19,13 @@ export function AssessmentCard() {
   const [revisitFlags, setRevisitFlags] = useState<Set<number>>(new Set());
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [lastSaved, setLastSaved] = useState(0);
-  const [sectionTimes, setSectionTimes] = useState<number[]>(sections.map(() => 7200)); // 120 mins each
+  const [sectionTimes, setSectionTimes] = useState<number[]>(() =>
+    sections.map((section) =>
+      section.questions.some((q) => q.type === 'coding')
+        ? CODING_SECTION_SECONDS
+        : DEFAULT_SECTION_SECONDS
+    )
+  );
   const [isBigScreen, setIsBigScreen] = useState(false);
 
   // Only toggle big screen when the user explicitly clicks the big-screen / close controls.

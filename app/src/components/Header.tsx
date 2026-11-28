@@ -45,7 +45,7 @@ export function Header({
           <div className="flex items-center gap-1.5 text-white">
             <Clock size={16} className="text-white/80" />
             <span className="text-sm font-medium">
-              {isBigScreen ? 'Assessment Time' : 'Test Time'}: {formattedTime}
+              Section Time: {formattedTime}
             </span>
           </div>
           <button
