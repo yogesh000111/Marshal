@@ -16,7 +16,7 @@ export function AssessmentCard() {
   const [revisitFlags, setRevisitFlags] = useState<Set<number>>(new Set());
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [lastSaved, setLastSaved] = useState(0);
-  const [sectionTimes, setSectionTimes] = useState<number[]>(sections.map(() => 1800)); // 30 mins each
+  const [sectionTimes, setSectionTimes] = useState<number[]>(sections.map(() => 7200)); // 120 mins each
   const [isBigScreen, setIsBigScreen] = useState(false);
 
   // Only toggle big screen when the user explicitly clicks the big-screen / close controls.
